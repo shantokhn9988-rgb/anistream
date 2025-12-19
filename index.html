@@ -3,18 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AniStream - Watch Anime</title>
+    <title>AniStream - Watch</title>
+    
+    <!-- ১. সিকিউরিটি ফিক্স: এই লাইনটি ব্রাউজার এরর বন্ধ করবে -->
+    <meta http-equiv="Content-Security-Policy" 
+          content="default-src 'self' 'unsafe-inline' https: data:; 
+                   frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com; 
+                   img-src 'self' https: data:;">
+
+    <!-- Plyr CSS (সুন্দর প্লেয়ারের জন্য) -->
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
     <style>
         :root { --primary: #ff4b4b; --bg: #1a1a1d; --card-bg: #2d2d30; --text: #ffffff; --text-sec: #b3b3b3; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
         
+        /* Navbar */
         nav { background-color: #000; padding: 15px 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
         .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); cursor: pointer; }
         
+        /* Containers */
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
         .container.active { display: block; }
 
+        /* Grid */
         .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
         .anime-card { background-color: var(--card-bg); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
         .anime-card:hover { transform: translateY(-5px); }
@@ -22,8 +35,16 @@
         .anime-info { padding: 10px; }
         .anime-title { font-size: 1rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .video-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
-        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        /* Video Player Area */
+        .player-wrapper {
+            max-width: 100%;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
         .back-btn { background-color: #333; color: white; padding: 10px 20px; border: none; cursor: pointer; margin-bottom: 15px; border-radius: 4px; }
         .loading { text-align: center; padding: 20px; color: var(--text-sec); }
     </style>
@@ -44,22 +65,30 @@
     <!-- Watch View -->
     <div id="watch" class="container">
         <button class="back-btn" onclick="showPage('home')">← Back to Home</button>
-        <div class="video-container">
-            <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+        
+        <!-- ২. Plyr ভিডিও প্লেয়ার (এখানে ইউটিউব লোড হবে) -->
+        <div class="player-wrapper">
+            <div id="player" data-plyr-provider="youtube" data-plyr-embed-id=""></div>
         </div>
+
         <h1 id="watchTitle" style="margin-bottom: 30px;">Anime Title</h1>
+        
         <div style="border-top: 1px solid #333; padding-top: 20px;">
             <h3 style="margin-bottom: 15px; color: var(--text-sec);">More to Watch</h3>
             <div class="anime-grid" id="recommendationGrid"></div>
         </div>
     </div>
 
+    <!-- Plyr JS Library -->
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+    
+    <!-- Firebase Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         // ==========================================
-        // PASTE SAME FIREBASE CONFIG HERE
+        // ৩. এখানে তোমার ফায়ারবেস কনফিগারেশন বসাও
         // ==========================================
         const firebaseConfig = {
   apiKey: "AIzaSyDuOFkRJwaypsF9OVtWLQoxkH2TUjNLIi8",
@@ -76,6 +105,20 @@
         const ANIME_COLLECTION = "animes";
         let animeList = [];
 
+        // Plyr Player সেটআপ
+        const player = new Plyr('#player', {
+            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
+            youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3 }
+        });
+
+        // ৪. স্মার্ট লিংক কনভার্টার (যেকোনো ইউটিউব লিংক থেকে ভিডিও আইডি বের করবে)
+        function getYouTubeID(url) {
+            if (!url) return null;
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
         async function loadData() {
             try {
                 const querySnapshot = await getDocs(collection(db, ANIME_COLLECTION));
@@ -87,24 +130,33 @@
                 renderHome();
             } catch (error) {
                 console.error("Error:", error);
+                document.getElementById('loadingHome').innerText = "Failed to load data. Check Console.";
             }
         }
 
         window.showPage = function(pageId) {
             document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
-            if (pageId !== 'watch') document.getElementById('videoPlayer').src = "";
+            
+            // হোম পেজে গেলে ভিডিও পজ হয়ে যাবে
+            if (pageId !== 'watch') {
+                player.stop();
+            }
         }
 
         function renderHome() {
             const grid = document.getElementById('animeGrid');
             grid.innerHTML = "";
             if(animeList.length === 0) { grid.innerHTML = "<p>No anime available yet.</p>"; return; }
+            
             animeList.forEach(anime => {
                 const card = document.createElement('div');
                 card.className = 'anime-card';
                 card.onclick = () => window.openWatch(anime.id);
-                card.innerHTML = `<img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'"><div class="anime-info"><div class="anime-title">${anime.title}</div></div>`;
+                card.innerHTML = `
+                    <img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280?text=Error'">
+                    <div class="anime-info"><div class="anime-title">${anime.title}</div></div>
+                `;
                 grid.appendChild(card);
             });
         }
@@ -112,10 +164,23 @@
         window.openWatch = function(id) {
             const anime = animeList.find(a => a.id === id);
             if (!anime) return;
+
             document.getElementById('watchTitle').innerText = anime.title;
-            document.getElementById('videoPlayer').src = anime.url;
-            window.scrollTo(0, 0);
-            showPage('watch');
+            
+            // ভিডিও আইডি বের করে প্লেয়ারে সেট করা হচ্ছে
+            const videoId = getYouTubeID(anime.url);
+            
+            if(videoId) {
+                player.source = {
+                    type: 'video',
+                    sources: [{ src: videoId, provider: 'youtube' }]
+                };
+                showPage('watch');
+                window.scrollTo(0, 0);
+            } else {
+                alert("Invalid Video URL!");
+            }
+
             renderRecommendations(id);
         }
 
@@ -123,15 +188,22 @@
             const recGrid = document.getElementById('recommendationGrid');
             recGrid.innerHTML = "";
             const others = animeList.filter(a => a.id !== currentId);
+            
+            if(others.length === 0) recGrid.innerHTML = "<p style='color:#666'>No more anime.</p>";
+
             others.forEach(anime => {
                 const card = document.createElement('div');
                 card.className = 'anime-card';
                 card.onclick = () => window.openWatch(anime.id);
-                card.innerHTML = `<img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'"><div class="anime-info"><div class="anime-title">${anime.title}</div></div>`;
+                card.innerHTML = `
+                    <img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'">
+                    <div class="anime-info"><div class="anime-title">${anime.title}</div></div>
+                `;
                 recGrid.appendChild(card);
             });
         }
 
+        // অ্যাপ চালু
         loadData();
     </script>
 </body>
