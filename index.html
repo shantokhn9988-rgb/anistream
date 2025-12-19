@@ -3,419 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AniStream - Single File Webapp</title>
+    <title>AniStream - Watch Anime</title>
     <style>
-        :root {
-            --primary: #ff4b4b;
-            --bg: #1a1a1d;
-            --card-bg: #2d2d30;
-            --text: #ffffff;
-            --text-sec: #b3b3b3;
-        }
-
+        :root { --primary: #ff4b4b; --bg: #1a1a1d; --card-bg: #2d2d30; --text: #ffffff; --text-sec: #b3b3b3; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
         body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
-
-        /* Navigation */
-        nav {
-            background-color: #000;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-        }
+        
+        nav { background-color: #000; padding: 15px 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
         .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); cursor: pointer; }
-        .nav-links button {
-            background: none;
-            border: none;
-            color: var(--text);
-            margin-left: 15px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: 0.3s;
-        }
-        .nav-links button:hover { color: var(--primary); }
-
-        /* Containers */
+        
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
         .container.active { display: block; }
 
-        /* Home Grid */
-        .anime-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 20px;
-        }
-        .anime-card {
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
+        .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .anime-card { background-color: var(--card-bg); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
         .anime-card:hover { transform: translateY(-5px); }
-        .anime-img {
-            width: 100%;
-            height: 280px;
-            object-fit: cover;
-            background-color: #333;
-        }
+        .anime-img { width: 100%; height: 280px; object-fit: cover; background-color: #333; }
         .anime-info { padding: 10px; }
         .anime-title { font-size: 1rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        
-        /* Watch Section */
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%; /* 16:9 */
-            height: 0;
-            background: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-        .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-        .back-btn {
-            background-color: #333;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            cursor: pointer;
-            margin-bottom: 15px;
-            border-radius: 4px;
-        }
 
-        /* Admin Section */
-        .login-box {
-            max-width: 400px;
-            margin: 50px auto;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            background: #444;
-            border: 1px solid #555;
-            color: white;
-            border-radius: 4px;
-        }
-        .action-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            border-radius: 4px;
-            width: 100%;
-            font-weight: bold;
-        }
-        .action-btn:hover { background-color: #e04343; }
-
-        .admin-panel h2 { margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
-        .form-group { margin-bottom: 15px; text-align: left; }
-        .form-group label { display: block; margin-bottom: 5px; color: var(--text-sec); }
-        
-        .delete-list { margin-top: 30px; }
-        .delete-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #333;
-            padding: 10px;
-            margin-bottom: 5px;
-            border-radius: 4px;
-        }
-        .delete-btn {
-            background-color: #ff3333;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
-            border-radius: 3px;
-        }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .back-btn { background-color: #333; color: white; padding: 10px 20px; border: none; cursor: pointer; margin-bottom: 15px; border-radius: 4px; }
+        .loading { text-align: center; padding: 20px; color: var(--text-sec); }
     </style>
 </head>
 <body>
 
-    <!-- Navbar -->
     <nav>
         <div class="logo" onclick="showPage('home')">AniStream</div>
-        <div class="nav-links">
-            <button onclick="showPage('home')">Home</button>
-            <button onclick="checkAdminRoute()">Admin Panel</button>
-        </div>
     </nav>
 
     <!-- Home View -->
     <div id="home" class="container active">
         <h2 style="margin-bottom: 20px;">Trending Anime</h2>
-        <div class="anime-grid" id="animeGrid">
-            <!-- Anime Cards injected via JS -->
-        </div>
+        <div id="loadingHome" class="loading">Loading content...</div>
+        <div class="anime-grid" id="animeGrid"></div>
     </div>
 
     <!-- Watch View -->
     <div id="watch" class="container">
         <button class="back-btn" onclick="showPage('home')">← Back to Home</button>
-        
         <div class="video-container">
             <iframe id="videoPlayer" src="" allowfullscreen></iframe>
         </div>
         <h1 id="watchTitle" style="margin-bottom: 30px;">Anime Title</h1>
-
-        <!-- NEW: Recommendations Section -->
         <div style="border-top: 1px solid #333; padding-top: 20px;">
             <h3 style="margin-bottom: 15px; color: var(--text-sec);">More to Watch</h3>
-            <div class="anime-grid" id="recommendationGrid">
-                <!-- Recommendations injected via JS -->
-            </div>
+            <div class="anime-grid" id="recommendationGrid"></div>
         </div>
     </div>
 
-    <!-- Admin Login View -->
-    <div id="adminLogin" class="container">
-        <div class="login-box">
-            <h2>Admin Login</h2>
-            <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 15px;">Enter Password to Manage Content</p>
-            <input type="password" id="adminPass" placeholder="Password">
-            <button class="action-btn" onclick="verifyAdmin()">Login</button>
-            <p id="loginMsg" style="color: red; margin-top: 10px;"></p>
-        </div>
-    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    <!-- Admin Dashboard View -->
-    <div id="adminPanel" class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h2>Dashboard</h2>
-            <button class="back-btn" onclick="logoutAdmin()">Logout</button>
-        </div>
+        // ==========================================
+        // PASTE SAME FIREBASE CONFIG HERE
+        // ==========================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyDuOFkRJwaypsF9OVtWLQoxkH2TUjNLIi8",
+  authDomain: "anistream-b47b2.firebaseapp.com",
+  databaseURL: "https://anistream-b47b2-default-rtdb.firebaseio.com",
+  projectId: "anistream-b47b2",
+  storageBucket: "anistream-b47b2.firebasestorage.app",
+  messagingSenderId: "5250714998",
+  appId: "1:5250714998:web:49198c94ba1ffe85ef3e57"
+};
 
-        <div class="login-box" style="margin: 0 auto 0 0; max-width: 100%;">
-            <h3>Add New Anime</h3>
-            <div class="form-group">
-                <label>Title</label>
-                <input type="text" id="newTitle" placeholder="e.g. One Piece">
-            </div>
-            <div class="form-group">
-                <label>Thumbnail Image URL</label>
-                <input type="text" id="newImg" placeholder="https://...">
-            </div>
-            <div class="form-group">
-                <label>Embed/Stream URL</label>
-                <input type="text" id="newUrl" placeholder="https://www.youtube.com/embed/...">
-            </div>
-            <button class="action-btn" onclick="addAnime()">Add Anime</button>
-        </div>
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const ANIME_COLLECTION = "animes";
+        let animeList = [];
 
-        <div class="delete-list">
-            <h3>Manage Content</h3>
-            <div id="adminList">
-                <!-- List items injected via JS -->
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- Data Management ---
-        const DEFAULT_DATA = [
-            {
-                id: 1,
-                title: "Big Buck Bunny (Demo)",
-                img: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg",
-                url: "https://www.youtube.com/embed/aqz-KE-bpKQ"
-            },
-            {
-                id: 2,
-                title: "Sintel (Demo)",
-                img: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/800px-Sintel_poster.jpg",
-                url: "https://www.youtube.com/embed/0af00UcTO-c"
+        async function loadData() {
+            try {
+                const querySnapshot = await getDocs(collection(db, ANIME_COLLECTION));
+                animeList = [];
+                querySnapshot.forEach((doc) => {
+                    animeList.push({ id: doc.id, ...doc.data() });
+                });
+                document.getElementById('loadingHome').style.display = 'none';
+                renderHome();
+            } catch (error) {
+                console.error("Error:", error);
             }
-        ];
-
-        // Load from LocalStorage or use Default
-        let animeList = JSON.parse(localStorage.getItem('animeData')) || DEFAULT_DATA;
-        let isAdminLoggedIn = false;
-
-        // --- Core Functions ---
-
-        function saveData() {
-            localStorage.setItem('animeData', JSON.stringify(animeList));
-            renderHome();
-            renderAdminList();
         }
 
-        function showPage(pageId) {
-            // Hide all containers
+        window.showPage = function(pageId) {
             document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
-            // Show target
             document.getElementById(pageId).classList.add('active');
-            
-            // Stop video if leaving watch page
-            if (pageId !== 'watch') {
-                document.getElementById('videoPlayer').src = "";
-            }
+            if (pageId !== 'watch') document.getElementById('videoPlayer').src = "";
         }
-
-        // --- Home Logic ---
 
         function renderHome() {
             const grid = document.getElementById('animeGrid');
             grid.innerHTML = "";
-            
+            if(animeList.length === 0) { grid.innerHTML = "<p>No anime available yet.</p>"; return; }
             animeList.forEach(anime => {
                 const card = document.createElement('div');
                 card.className = 'anime-card';
-                card.onclick = () => openWatch(anime.id);
-                card.innerHTML = `
-                    <img src="${anime.img}" class="anime-img" alt="${anime.title}" onerror="this.src='https://via.placeholder.com/200x280?text=No+Image'">
-                    <div class="anime-info">
-                        <div class="anime-title">${anime.title}</div>
-                    </div>
-                `;
+                card.onclick = () => window.openWatch(anime.id);
+                card.innerHTML = `<img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'"><div class="anime-info"><div class="anime-title">${anime.title}</div></div>`;
                 grid.appendChild(card);
             });
         }
 
-        // --- Watch Logic ---
-
-        function openWatch(id) {
+        window.openWatch = function(id) {
             const anime = animeList.find(a => a.id === id);
             if (!anime) return;
-
             document.getElementById('watchTitle').innerText = anime.title;
             document.getElementById('videoPlayer').src = anime.url;
-            
-            // Scroll to top
             window.scrollTo(0, 0);
-            
             showPage('watch');
-            
-            // NEW: Render other episodes/videos below
             renderRecommendations(id);
         }
 
         function renderRecommendations(currentId) {
             const recGrid = document.getElementById('recommendationGrid');
             recGrid.innerHTML = "";
-
-            // Filter out the current video to show others
             const others = animeList.filter(a => a.id !== currentId);
-
-            if(others.length === 0) {
-                recGrid.innerHTML = "<p style='color:#666;'>No other anime available.</p>";
-                return;
-            }
-
             others.forEach(anime => {
                 const card = document.createElement('div');
                 card.className = 'anime-card';
-                // Click triggers playing this new video
-                card.onclick = () => openWatch(anime.id);
-                card.innerHTML = `
-                    <img src="${anime.img}" class="anime-img" alt="${anime.title}" onerror="this.src='https://via.placeholder.com/200x280?text=No+Image'">
-                    <div class="anime-info">
-                        <div class="anime-title">${anime.title}</div>
-                    </div>
-                `;
+                card.onclick = () => window.openWatch(anime.id);
+                card.innerHTML = `<img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'"><div class="anime-info"><div class="anime-title">${anime.title}</div></div>`;
                 recGrid.appendChild(card);
             });
         }
 
-        // --- Admin Logic ---
-
-        function checkAdminRoute() {
-            if (isAdminLoggedIn) {
-                showPage('adminPanel');
-                renderAdminList();
-            } else {
-                showPage('adminLogin');
-            }
-        }
-
-        function verifyAdmin() {
-            const pass = document.getElementById('adminPass').value;
-            if (pass === "1122") {
-                isAdminLoggedIn = true;
-                document.getElementById('loginMsg').innerText = "";
-                document.getElementById('adminPass').value = "";
-                checkAdminRoute();
-            } else {
-                document.getElementById('loginMsg').innerText = "Incorrect Password!";
-            }
-        }
-
-        function logoutAdmin() {
-            isAdminLoggedIn = false;
-            showPage('home');
-        }
-
-        function addAnime() {
-            const title = document.getElementById('newTitle').value;
-            const img = document.getElementById('newImg').value;
-            const url = document.getElementById('newUrl').value;
-
-            if (!title || !url) {
-                alert("Title and URL are required!");
-                return;
-            }
-
-            const newAnime = {
-                id: Date.now(), // simple unique ID
-                title: title,
-                img: img || "https://via.placeholder.com/200x280", // fallback image
-                url: url
-            };
-
-            animeList.push(newAnime);
-            saveData();
-            
-            // Clear inputs
-            document.getElementById('newTitle').value = "";
-            document.getElementById('newImg').value = "";
-            document.getElementById('newUrl').value = "";
-            alert("Anime Added!");
-        }
-
-        function deleteAnime(id) {
-            if(confirm("Are you sure you want to delete this?")) {
-                animeList = animeList.filter(a => a.id !== id);
-                saveData();
-            }
-        }
-
-        function renderAdminList() {
-            const list = document.getElementById('adminList');
-            list.innerHTML = "";
-            
-            animeList.forEach(anime => {
-                const item = document.createElement('div');
-                item.className = 'delete-item';
-                item.innerHTML = `
-                    <span>${anime.title}</span>
-                    <button class="delete-btn" onclick="deleteAnime(${anime.id})">Delete</button>
-                `;
-                list.appendChild(item);
-            });
-        }
-
-        // Initialize
-        renderHome();
-
+        loadData();
     </script>
 </body>
 </html>
