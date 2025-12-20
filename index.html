@@ -3,208 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AniStream - Watch</title>
-    
-    <!-- ১. সিকিউরিটি ফিক্স: এই লাইনটি ব্রাউজার এরর বন্ধ করবে -->
-    <meta http-equiv="Content-Security-Policy" 
-          content="default-src 'self' 'unsafe-inline' https: data:; 
-                   frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com; 
-                   img-src 'self' https: data:;">
-
-    <!-- Plyr CSS (সুন্দর প্লেয়ারের জন্য) -->
-    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
-    
-    <style>
-        :root { --primary: #ff4b4b; --bg: #1a1a1d; --card-bg: #2d2d30; --text: #ffffff; --text-sec: #b3b3b3; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
-        
-        /* Navbar */
-        nav { background-color: #000; padding: 15px 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); cursor: pointer; }
-        
-        /* Containers */
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
-        .container.active { display: block; }
-
-        /* Grid */
-        .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-        .anime-card { background-color: var(--card-bg); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
-        .anime-card:hover { transform: translateY(-5px); }
-        .anime-img { width: 100%; height: 280px; object-fit: cover; background-color: #333; }
-        .anime-info { padding: 10px; }
-        .anime-title { font-size: 1rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        /* Video Player Area */
-        .player-wrapper {
-            max-width: 100%;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #000;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .back-btn { background-color: #333; color: white; padding: 10px 20px; border: none; cursor: pointer; margin-bottom: 15px; border-radius: 4px; }
-        .loading { text-align: center; padding: 20px; color: var(--text-sec); }
-    </style>
+    <title>FinTrack | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-gray-900 text-white font-sans">
 
-    <nav>
-        <div class="logo" onclick="showPage('home')">AniStream</div>
-    </nav>
+    <div class="flex h-screen">
+        <aside class="w-64 bg-gray-800 p-6">
+            <h1 class="text-2xl font-bold text-green-400 mb-10">FinTrack</h1>
+            <nav class="space-y-4">
+                <a href="#" class="block py-2.5 px-4 rounded bg-green-600">Dashboard</a>
+                <a href="#" class="block py-2.5 px-4 rounded hover:bg-gray-700">Transactions</a>
+                <a href="#" class="block py-2.5 px-4 rounded hover:bg-gray-700">Investments</a>
+                <a href="#" class="block py-2.5 px-4 rounded hover:bg-gray-700">Settings</a>
+            </nav>
+        </aside>
 
-    <!-- Home View -->
-    <div id="home" class="container active">
-        <h2 style="margin-bottom: 20px;">Trending Anime</h2>
-        <div id="loadingHome" class="loading">Loading content...</div>
-        <div class="anime-grid" id="animeGrid"></div>
+        <main class="flex-1 p-10 overflow-y-auto">
+            <header class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-semibold">Financial Overview</h2>
+                <button class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded text-black font-bold">+ Add Transaction</button>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-gray-800 p-6 rounded-xl border-l-4 border-green-500">
+                    <p class="text-gray-400">Total Balance</p>
+                    <p class="text-2xl font-bold">$12,450.80</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl border-l-4 border-blue-500">
+                    <p class="text-gray-400">Monthly Income</p>
+                    <p class="text-2xl font-bold">$4,200.00</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl border-l-4 border-red-500">
+                    <p class="text-gray-400">Monthly Expenses</p>
+                    <p class="text-2xl font-bold">$2,150.20</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-6 rounded-xl mb-10 h-64 flex items-center justify-center border border-gray-700">
+                <p class="text-gray-500">[ Spending Trends Chart - Integrate Chart.js here ]</p>
+            </div>
+
+            <div class="bg-gray-800 rounded-xl overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="p-4">Date</th>
+                            <th class="p-4">Description</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-4 text-sm">Oct 24, 2023</td>
+                            <td class="p-4">Apple Store</td>
+                            <td class="p-4 text-xs font-semibold uppercase tracking-wider text-blue-400">Electronics</td>
+                            <td class="p-4 text-red-400">-$199.00</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 text-sm">Oct 23, 2023</td>
+                            <td class="p-4">Client Payment</td>
+                            <td class="p-4 text-xs font-semibold uppercase tracking-wider text-green-400">Freelance</td>
+                            <td class="p-4 text-green-400">+$1,500.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </div>
 
-    <!-- Watch View -->
-    <div id="watch" class="container">
-        <button class="back-btn" onclick="showPage('home')">← Back to Home</button>
-        
-        <!-- ২. Plyr ভিডিও প্লেয়ার (এখানে ইউটিউব লোড হবে) -->
-        <div class="player-wrapper">
-            <div id="player" data-plyr-provider="youtube" data-plyr-embed-id=""></div>
-        </div>
-
-        <h1 id="watchTitle" style="margin-bottom: 30px;">Anime Title</h1>
-        
-        <div style="border-top: 1px solid #333; padding-top: 20px;">
-            <h3 style="margin-bottom: 15px; color: var(--text-sec);">More to Watch</h3>
-            <div class="anime-grid" id="recommendationGrid"></div>
-        </div>
-    </div>
-
-    <!-- Plyr JS Library -->
-    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
-    
-    <!-- Firebase Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        // ==========================================
-        // ৩. এখানে তোমার ফায়ারবেস কনফিগারেশন বসাও
-        // ==========================================
-        const firebaseConfig = {
-  apiKey: "AIzaSyDuOFkRJwaypsF9OVtWLQoxkH2TUjNLIi8",
-  authDomain: "anistream-b47b2.firebaseapp.com",
-  databaseURL: "https://anistream-b47b2-default-rtdb.firebaseio.com",
-  projectId: "anistream-b47b2",
-  storageBucket: "anistream-b47b2.firebasestorage.app",
-  messagingSenderId: "5250714998",
-  appId: "1:5250714998:web:49198c94ba1ffe85ef3e57"
-};
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const ANIME_COLLECTION = "animes";
-        let animeList = [];
-
-        // Plyr Player সেটআপ
-        const player = new Plyr('#player', {
-            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
-            youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3 }
-        });
-
-        // ৪. স্মার্ট লিংক কনভার্টার (যেকোনো ইউটিউব লিংক থেকে ভিডিও আইডি বের করবে)
-        function getYouTubeID(url) {
-            if (!url) return null;
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-            const match = url.match(regExp);
-            return (match && match[2].length === 11) ? match[2] : null;
-        }
-
-        async function loadData() {
-            try {
-                const querySnapshot = await getDocs(collection(db, ANIME_COLLECTION));
-                animeList = [];
-                querySnapshot.forEach((doc) => {
-                    animeList.push({ id: doc.id, ...doc.data() });
-                });
-                document.getElementById('loadingHome').style.display = 'none';
-                renderHome();
-            } catch (error) {
-                console.error("Error:", error);
-                document.getElementById('loadingHome').innerText = "Failed to load data. Check Console.";
-            }
-        }
-
-        window.showPage = function(pageId) {
-            document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            
-            // হোম পেজে গেলে ভিডিও পজ হয়ে যাবে
-            if (pageId !== 'watch') {
-                player.stop();
-            }
-        }
-
-        function renderHome() {
-            const grid = document.getElementById('animeGrid');
-            grid.innerHTML = "";
-            if(animeList.length === 0) { grid.innerHTML = "<p>No anime available yet.</p>"; return; }
-            
-            animeList.forEach(anime => {
-                const card = document.createElement('div');
-                card.className = 'anime-card';
-                card.onclick = () => window.openWatch(anime.id);
-                card.innerHTML = `
-                    <img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280?text=Error'">
-                    <div class="anime-info"><div class="anime-title">${anime.title}</div></div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        window.openWatch = function(id) {
-            const anime = animeList.find(a => a.id === id);
-            if (!anime) return;
-
-            document.getElementById('watchTitle').innerText = anime.title;
-            
-            // ভিডিও আইডি বের করে প্লেয়ারে সেট করা হচ্ছে
-            const videoId = getYouTubeID(anime.url);
-            
-            if(videoId) {
-                player.source = {
-                    type: 'video',
-                    sources: [{ src: videoId, provider: 'youtube' }]
-                };
-                showPage('watch');
-                window.scrollTo(0, 0);
-            } else {
-                alert("Invalid Video URL!");
-            }
-
-            renderRecommendations(id);
-        }
-
-        function renderRecommendations(currentId) {
-            const recGrid = document.getElementById('recommendationGrid');
-            recGrid.innerHTML = "";
-            const others = animeList.filter(a => a.id !== currentId);
-            
-            if(others.length === 0) recGrid.innerHTML = "<p style='color:#666'>No more anime.</p>";
-
-            others.forEach(anime => {
-                const card = document.createElement('div');
-                card.className = 'anime-card';
-                card.onclick = () => window.openWatch(anime.id);
-                card.innerHTML = `
-                    <img src="${anime.img}" class="anime-img" onerror="this.src='https://via.placeholder.com/200x280'">
-                    <div class="anime-info"><div class="anime-title">${anime.title}</div></div>
-                `;
-                recGrid.appendChild(card);
-            });
-        }
-
-        // অ্যাপ চালু
-        loadData();
-    </script>
 </body>
 </html>
